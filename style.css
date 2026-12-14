@@ -1,0 +1,1517 @@
+:root {
+  --bg-deep: #090604;
+  --bg-radial: #23160d;
+  --container-bg: #120b07;
+  --brass: #d9a441;
+  --brass-bright: #ffd479;
+  --brass-dark: #7a5016;
+  --copper: #c46835;
+  --amber-glow: #ffbe4d;
+  --text-primary: #f6ead4;
+  --text-muted: #c2a782;
+  --border-brass: rgba(217, 164, 65, 0.44);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, var(--bg-radial) 0%, var(--bg-deep) 78%);
+  color: var(--text-primary);
+  font-family: "Georgia", "Palatino Linotype", "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.viewport {
+  width: 100vw;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+/* Responsive 16:9 game area that scales cleanly inside any viewport */
+.game-container {
+  position: relative;
+  width: min(96vw, calc(96dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background-color: var(--container-bg);
+  border: 2px solid var(--border-brass);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 68px rgba(0, 0, 0, 0.85),
+    inset 0 0 24px rgba(255, 190, 77, 0.08),
+    0 0 36px rgba(217, 164, 65, 0.16);
+  user-select: none;
+}
+
+.game-container.is-strobing {
+  border-color: rgba(255, 212, 121, 0.92);
+  box-shadow:
+    0 24px 68px rgba(0, 0, 0, 0.85),
+    inset 0 0 42px rgba(255, 212, 121, 0.22),
+    0 0 54px rgba(255, 190, 77, 0.45);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* Top Gameplay HUD (compact strip along upper ceiling beam) */
+.hud-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: clamp(6px, 0.9cqw, 12px) clamp(10px, 1.4cqw, 20px);
+  background: linear-gradient(180deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.35) 85%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.hud-left {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1cqw, 14px);
+}
+
+.hud-level-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(38, 23, 13, 0.92), rgba(18, 10, 6, 0.94));
+  border: 1px solid rgba(217, 164, 65, 0.48);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(5px);
+}
+
+.hud-level-num {
+  color: var(--brass-bright);
+  font-family: "Georgia", serif;
+  font-size: clamp(0.64rem, 0.98cqw, 0.88rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.hud-level-name {
+  color: var(--text-muted);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.6rem, 0.86cqw, 0.78rem);
+  font-weight: 600;
+  border-left: 1px solid rgba(217, 164, 65, 0.3);
+  padding-left: 8px;
+}
+
+.hud-progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: clamp(120px, 14cqw, 185px);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(18, 10, 6, 0.86);
+  border: 1px solid rgba(217, 164, 65, 0.35);
+  backdrop-filter: blur(5px);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.hud-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-label {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.52rem, 0.74cqw, 0.68rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--brass);
+}
+
+.hud-value {
+  font-size: clamp(0.58rem, 0.82cqw, 0.74rem);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hud-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(217, 164, 65, 0.25);
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--copper), var(--brass-bright));
+  box-shadow: 0 0 8px rgba(255, 190, 77, 0.55);
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.strobe-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--amber-glow);
+  box-shadow: 0 0 10px var(--amber-glow);
+  animation: strobePulse 1.4s ease-in-out infinite;
+}
+
+.game-container.is-paused .strobe-dot {
+  background-color: var(--copper);
+  box-shadow: 0 0 6px var(--copper);
+  animation-play-state: paused;
+}
+
+.hud-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, 0.6cqw, 8px);
+  pointer-events: auto;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: clamp(4px, 0.5cqw, 6px) clamp(8px, 0.9cqw, 12px);
+  border-radius: 7px;
+  border: 1px solid rgba(217, 164, 65, 0.42);
+  background: linear-gradient(180deg, rgba(44, 28, 16, 0.9), rgba(22, 13, 8, 0.94));
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.6rem, 0.88cqw, 0.8rem);
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.hud-btn:hover {
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(84, 54, 24, 0.92), rgba(44, 27, 12, 0.95));
+  box-shadow: 0 0 14px rgba(255, 190, 77, 0.28);
+  transform: translateY(-1px);
+}
+
+.hud-btn:active {
+  transform: translateY(0);
+}
+
+.hud-btn:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.hud-btn-secondary {
+  border-color: rgba(196, 104, 53, 0.48);
+}
+
+.hud-btn kbd,
+.menu-btn kbd,
+.howto-item kbd,
+.strobe-trigger-btn kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(217, 164, 65, 0.16);
+  border: 1px solid rgba(217, 164, 65, 0.3);
+  color: var(--brass-bright);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8em;
+}
+
+/* Bottom Gameplay HUD (sits below floorboards at y=672..720) */
+.hud-bottom-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: clamp(36px, 6.1%, 48px);
+  padding: 0 clamp(10px, 1.4cqw, 20px);
+  background: linear-gradient(180deg, rgba(22, 13, 8, 0.92), rgba(10, 6, 3, 0.97));
+  border-top: 1.5px solid rgba(217, 164, 65, 0.45);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(10px, 1.4cqw, 20px);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  z-index: 4;
+}
+
+.gauge-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dual-battery {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.battery-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.battery-cell.is-low {
+  border-color: rgba(235, 82, 62, 0.72);
+  background: rgba(140, 28, 18, 0.28);
+  animation: lowBatteryPulse 750ms ease-in-out infinite;
+}
+
+.battery-cell.is-low .battery-pct,
+.battery-cell.is-low .battery-tag {
+  color: #ff9c8a;
+  font-weight: 700;
+}
+
+.battery-cell.is-recharging {
+  border-color: rgba(110, 232, 160, 0.55);
+  background: rgba(24, 72, 46, 0.28);
+}
+
+.battery-cell.is-rejected {
+  animation: gentleShake 300ms ease-in-out;
+}
+
+.recharge-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(40, 118, 72, 0.45);
+  border: 1px solid rgba(114, 240, 168, 0.65);
+  color: #b4ffd4;
+  font-size: clamp(0.48rem, 0.68cqw, 0.62rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.feedback-toast {
+  position: absolute;
+  right: clamp(12px, 1.8%, 22px);
+  top: clamp(46px, 7.6%, 58px);
+  max-width: min(44%, 440px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(24, 46, 30, 0.94), rgba(12, 26, 17, 0.96));
+  border: 1px solid rgba(114, 240, 168, 0.72);
+  color: #dcffeb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.58rem, 0.84cqw, 0.76rem);
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 5;
+  animation: fadeInOverlay 160ms ease-out;
+}
+
+.feedback-toast.is-info {
+  background: linear-gradient(180deg, rgba(44, 28, 12, 0.94), rgba(22, 13, 6, 0.96));
+  border-color: rgba(255, 212, 121, 0.75);
+  color: #fff2cc;
+}
+
+.feedback-toast.is-warning {
+  background: linear-gradient(180deg, rgba(56, 18, 12, 0.94), rgba(30, 10, 7, 0.96));
+  border-color: rgba(245, 98, 72, 0.85);
+  color: #ffc8bd;
+}
+
+.feedback-toast-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(114, 240, 168, 0.22);
+  border: 1px solid rgba(114, 240, 168, 0.65);
+  color: #9bf5be;
+  font-size: 0.82em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.feedback-toast.is-info .feedback-toast-badge {
+  background: rgba(217, 164, 65, 0.22);
+  border-color: rgba(255, 212, 121, 0.65);
+  color: var(--brass-bright);
+}
+
+.feedback-toast.is-warning .feedback-toast-badge {
+  background: rgba(245, 98, 72, 0.24);
+  border-color: rgba(245, 98, 72, 0.75);
+  color: #ff9c8a;
+}
+
+.energy-warning-banner {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(42px, 7.2%, 56px);
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(42, 12, 8, 0.92);
+  border: 1px solid rgba(245, 98, 72, 0.85);
+  color: #ffc2b8;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.6rem, 0.88cqw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+  animation: lowBatteryPulse 820ms ease-in-out infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Tutorial Hint Plaque (Level 1) */
+.tutorial-hint-bar {
+  position: absolute;
+  top: clamp(44px, 7.5%, 56px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 84%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(36, 22, 12, 0.92), rgba(18, 10, 6, 0.95));
+  border: 1.5px solid rgba(255, 212, 121, 0.65);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 190, 77, 0.18);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.tutorial-step-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(217, 164, 65, 0.22);
+  border: 1px solid rgba(255, 212, 121, 0.55);
+  color: var(--brass-bright);
+  font-size: clamp(0.54rem, 0.78cqw, 0.7rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.tutorial-hint-text {
+  color: var(--text-primary);
+  font-size: clamp(0.6rem, 0.88cqw, 0.8rem);
+  font-weight: 600;
+}
+
+/* Level Completion Stats */
+.complete-card {
+  width: min(88%, 44cqw);
+}
+
+.complete-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: clamp(12px, 1.6cqw, 18px);
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  background: rgba(12, 7, 4, 0.72);
+  border: 1px solid rgba(217, 164, 65, 0.32);
+}
+
+.stat-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(0.8rem, 1.25cqw, 1.1rem);
+  color: var(--brass-bright);
+}
+
+/* Failure / Retry Modal Styling */
+.failure-card {
+  width: min(88%, 42cqw);
+  border-color: rgba(235, 92, 66, 0.72);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.8), 0 0 28px rgba(196, 56, 38, 0.24);
+}
+
+.failure-crest {
+  color: #ff9c86;
+}
+
+.failure-title {
+  color: #ffc8b8;
+}
+
+.failure-stats {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.battery-tag {
+  font-family: "Georgia", serif;
+  font-size: clamp(0.56rem, 0.78cqw, 0.72rem);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.battery-shell {
+  position: relative;
+  width: clamp(38px, 4.4cqw, 58px);
+  height: clamp(11px, 1.3cqw, 15px);
+  padding: 2px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(217, 164, 65, 0.65);
+  background: rgba(8, 5, 3, 0.9);
+}
+
+/* Positive brass battery terminal nib */
+.battery-shell::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 55%;
+  border-radius: 0 2px 2px 0;
+  background: rgba(217, 164, 65, 0.75);
+}
+
+.battery-fill {
+  height: 100%;
+  border-radius: 1.5px;
+  background: linear-gradient(90deg, #c98624, #ffd976);
+  box-shadow: 0 0 8px rgba(255, 200, 92, 0.45);
+  transition: width 120ms linear, background 180ms ease;
+}
+
+.battery-fill-copper {
+  background: linear-gradient(90deg, #9a471f, #f09c65);
+  box-shadow: 0 0 8px rgba(240, 156, 101, 0.4);
+}
+
+.battery-fill.is-low {
+  background: linear-gradient(90deg, #8c2318, #e0523c);
+  box-shadow: 0 0 8px rgba(224, 82, 60, 0.55);
+}
+
+.battery-pct {
+  min-width: 28px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(0.54rem, 0.76cqw, 0.7rem);
+  color: var(--text-primary);
+}
+
+.objective-plaque {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(32, 19, 11, 0.75);
+  border: 1px solid rgba(217, 164, 65, 0.25);
+}
+
+.objective-text {
+  font-size: clamp(0.58rem, 0.85cqw, 0.78rem);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strobe-charge-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.strobe-aim-btn.is-armed {
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(124, 80, 26, 0.94), rgba(66, 40, 12, 0.96));
+  color: #fff6dc;
+  box-shadow: 0 0 14px rgba(255, 200, 92, 0.36);
+}
+
+.strobe-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(217, 164, 65, 0.48);
+  background: linear-gradient(180deg, rgba(46, 29, 15, 0.92), rgba(24, 14, 7, 0.96));
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.strobe-trigger-btn:hover {
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 14px rgba(255, 190, 77, 0.3);
+  transform: translateY(-1px);
+}
+
+.strobe-trigger-btn.is-ready {
+  border-color: rgba(255, 212, 121, 0.85);
+}
+
+.charge-track {
+  width: clamp(54px, 6.2cqw, 86px);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(217, 164, 65, 0.38);
+  overflow: hidden;
+}
+
+.charge-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b86a24, #ffe18e);
+  box-shadow: 0 0 8px rgba(255, 206, 102, 0.55);
+  transition: width 90ms linear;
+}
+
+.charge-status {
+  min-width: 48px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(0.54rem, 0.76cqw, 0.7rem);
+  font-weight: 700;
+  color: var(--brass-bright);
+  text-align: right;
+}
+
+/* In-Game Pause Overlay */
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 3%;
+  background: rgba(8, 5, 3, 0.68);
+  backdrop-filter: blur(4px);
+  z-index: 8;
+  animation: fadeInOverlay 180ms ease-out;
+}
+
+.pause-card {
+  width: min(86%, 40cqw);
+  padding: clamp(16px, 2.4cqw, 28px);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(34, 19, 10, 0.94), rgba(16, 9, 5, 0.96));
+  border: 1.5px solid rgba(217, 164, 65, 0.62);
+  box-shadow:
+    0 22px 58px rgba(0, 0, 0, 0.84),
+    inset 0 0 24px rgba(255, 190, 77, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: modalPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pause-title {
+  margin-top: 6px;
+  font-size: clamp(1.2rem, 2.5cqw, 2.1rem);
+  letter-spacing: 0.08em;
+  color: var(--brass-bright);
+}
+
+.pause-summary {
+  margin-top: 4px;
+  margin-bottom: clamp(8px, 1.1cqw, 12px);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.68rem, 0.95cqw, 0.86rem);
+  color: var(--text-muted);
+}
+
+.pause-tip,
+.failure-retry-tip {
+  width: 100%;
+  margin-bottom: clamp(10px, 1.5cqw, 16px);
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgba(12, 7, 4, 0.7);
+  border: 1px solid rgba(217, 164, 65, 0.28);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.62rem, 0.86cqw, 0.78rem);
+  line-height: 1.4;
+  color: #f0dfbe;
+}
+
+.failure-retry-tip {
+  border-color: rgba(235, 112, 86, 0.38);
+  color: #ffdcd4;
+}
+
+.complete-unlock-notice {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(28, 74, 42, 0.72);
+  border: 1px solid rgba(114, 240, 168, 0.65);
+  color: #a6f7c6;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.6rem, 0.84cqw, 0.76rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pause-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.8cqw, 10px);
+}
+
+/* Main Menu Overlay */
+.main-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2.5% 4%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(14, 8, 5, 0.28) 0%,
+    rgba(9, 5, 3, 0.66) 80%
+  );
+  z-index: 6;
+  animation: fadeInOverlay 450ms ease-out;
+}
+
+.menu-panel {
+  width: min(88%, 52cqw);
+  padding: clamp(14px, 2.5cqw, 30px) clamp(18px, 3cqw, 38px);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 16, 9, 0.82) 0%,
+    rgba(16, 9, 5, 0.88) 100%
+  );
+  border: 1.5px solid rgba(217, 164, 65, 0.52);
+  box-shadow:
+    0 20px 56px rgba(0, 0, 0, 0.72),
+    inset 0 0 28px rgba(255, 190, 77, 0.08);
+  backdrop-filter: blur(5px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: panelRise 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-crest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+  margin-bottom: clamp(4px, 0.8cqw, 10px);
+}
+
+.crest-line {
+  height: 1px;
+  flex: 1;
+  max-width: 84px;
+  background: linear-gradient(90deg, transparent, rgba(217, 164, 65, 0.7), transparent);
+}
+
+.crest-label {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.55rem, 0.82cqw, 0.74rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--text-muted);
+}
+
+.menu-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  margin-bottom: clamp(4px, 0.7cqw, 8px);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+}
+
+.title-top {
+  font-size: clamp(1.7rem, 4.3cqw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #fff2c4 0%, #f2c057 52%, #a86a19 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-bottom {
+  margin-top: 0.16em;
+  padding: 0.18em 0.55em;
+  font-size: clamp(0.9rem, 1.85cqw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: var(--text-primary);
+  border-top: 1px solid rgba(217, 164, 65, 0.42);
+  border-bottom: 1px solid rgba(217, 164, 65, 0.42);
+  text-shadow: 0 2px 10px rgba(255, 190, 77, 0.32);
+}
+
+.menu-tagline {
+  font-size: clamp(0.68rem, 1.02cqw, 0.92rem);
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: clamp(10px, 1.6cqw, 20px);
+}
+
+/* Menu Navigation Buttons */
+.menu-nav {
+  width: 100%;
+  max-width: 34cqw;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.85cqw, 11px);
+}
+
+.menu-btn {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: clamp(7px, 0.95cqw, 12px) clamp(12px, 1.4cqw, 18px);
+  border-radius: 9px;
+  border: 1px solid rgba(217, 164, 65, 0.42);
+  background: linear-gradient(180deg, rgba(48, 29, 15, 0.9), rgba(24, 14, 8, 0.95));
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.75rem, 1.15cqw, 1.02rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 224, 150, 0.14);
+  opacity: 0;
+  transform: translateY(10px);
+  animation: buttonReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition:
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 170ms ease,
+    background 170ms ease,
+    box-shadow 170ms ease;
+}
+
+.menu-btn:nth-child(1) { animation-delay: 60ms; }
+.menu-btn:nth-child(2) { animation-delay: 120ms; }
+.menu-btn:nth-child(3) { animation-delay: 180ms; }
+.menu-btn:nth-child(4) { animation-delay: 240ms; }
+.menu-btn:nth-child(5) { animation-delay: 300ms; }
+.menu-btn:nth-child(6) { animation-delay: 360ms; }
+
+.menu-btn-danger {
+  border-color: rgba(244, 108, 86, 0.85);
+  background: linear-gradient(180deg, rgba(138, 34, 24, 0.94), rgba(76, 16, 11, 0.98));
+  color: #fff2ef;
+}
+
+.menu-btn-danger:hover {
+  border-color: #ff9c8a;
+  background: linear-gradient(180deg, rgba(168, 42, 30, 0.96), rgba(96, 22, 15, 0.98));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 18px rgba(240, 88, 66, 0.42);
+}
+
+.menu-btn-danger-outline {
+  border-color: rgba(226, 98, 76, 0.52);
+  color: #ffd0c7;
+}
+
+.menu-btn-danger-outline:hover {
+  border-color: rgba(244, 120, 96, 0.9);
+  background: linear-gradient(180deg, rgba(92, 24, 16, 0.92), rgba(46, 12, 8, 0.96));
+}
+
+.reset-game-overlay {
+  z-index: 12;
+}
+
+.reset-game-card {
+  border-color: rgba(235, 92, 66, 0.72);
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.88), 0 0 28px rgba(196, 56, 38, 0.28);
+}
+
+/* Golden sheen sweep across menu button on hover */
+.menu-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 226, 154, 0.22) 50%,
+    transparent 100%
+  );
+  transition: left 480ms ease;
+  pointer-events: none;
+}
+
+.menu-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(84, 52, 23, 0.94), rgba(44, 26, 11, 0.96));
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(255, 190, 77, 0.28);
+}
+
+.menu-btn:hover::after {
+  left: 140%;
+}
+
+.menu-btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.menu-btn:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.btn-gear {
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.05em;
+  color: var(--brass-bright);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-btn:hover .btn-gear {
+  transform: rotate(90deg) scale(1.14);
+}
+
+.btn-hint {
+  font-size: 0.78em;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.menu-btn-primary {
+  border-color: rgba(255, 212, 121, 0.75);
+  background: linear-gradient(180deg, #8b5b1e 0%, #56340f 100%);
+  color: #fff6df;
+  animation:
+    buttonReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    primaryPulse 3s ease-in-out 500ms infinite;
+}
+
+.menu-btn-primary:hover {
+  background: linear-gradient(180deg, #a87028 0%, #6b4113 100%);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(255, 200, 92, 0.46);
+}
+
+.menu-btn-primary .btn-hint {
+  color: #ffe7a8;
+  font-weight: 700;
+}
+
+.menu-btn-sound.is-muted {
+  border-color: rgba(196, 104, 53, 0.45);
+  color: var(--text-muted);
+}
+
+.menu-btn-sound.is-muted .btn-gear {
+  color: var(--copper);
+}
+
+/* Modal Backdrop & Steampunk Dialogs */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2.5%;
+  background: rgba(7, 4, 2, 0.74);
+  backdrop-filter: blur(5px);
+  z-index: 10;
+  animation: fadeInOverlay 200ms ease-out;
+}
+
+.steampunk-modal {
+  width: min(92%, 58cqw);
+  max-height: 92%;
+  overflow-y: auto;
+  padding: clamp(14px, 2.2cqw, 26px);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #24140b 0%, #130a05 100%);
+  border: 1.5px solid rgba(217, 164, 65, 0.62);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.85),
+    inset 0 0 26px rgba(255, 190, 77, 0.08);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  animation: modalPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.steampunk-modal-wide {
+  width: min(95%, 70cqw);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(217, 164, 65, 0.28);
+  margin-bottom: 12px;
+}
+
+.modal-header h2 {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: clamp(1rem, 1.9cqw, 1.55rem);
+  color: var(--brass-bright);
+  letter-spacing: 0.06em;
+}
+
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  background: rgba(44, 26, 13, 0.85);
+  color: var(--brass-bright);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.modal-close:hover {
+  background: rgba(168, 112, 40, 0.55);
+  transform: rotate(90deg);
+}
+
+.modal-subtitle {
+  font-size: clamp(0.7rem, 0.98cqw, 0.88rem);
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* Progress Summary Banner inside Level Selection */
+.progress-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.progress-stat {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 8, 4, 0.72);
+  border: 1px solid rgba(217, 164, 65, 0.3);
+  color: var(--text-muted);
+  font-size: clamp(0.62rem, 0.84cqw, 0.76rem);
+}
+
+.progress-stat strong {
+  color: var(--text-primary);
+}
+
+.progress-stat.is-highlight {
+  border-color: rgba(255, 212, 121, 0.6);
+  background: rgba(68, 42, 14, 0.68);
+}
+
+.progress-stat.is-highlight strong {
+  color: var(--brass-bright);
+}
+
+/* Level Selection Grid & Enhanced Cards */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 780px) {
+  .level-grid {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  }
+}
+
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: clamp(118px, 15.5cqw, 152px);
+  padding: 11px 11px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(217, 164, 65, 0.42);
+  background: linear-gradient(180deg, rgba(50, 29, 15, 0.92), rgba(20, 11, 6, 0.96));
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.level-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.level-state-pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: clamp(0.5rem, 0.68cqw, 0.64rem);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  background: rgba(24, 14, 7, 0.85);
+  color: #ffd97d;
+  white-space: nowrap;
+}
+
+.level-card.is-unlocked:hover {
+  transform: translateY(-3px);
+  border-color: var(--brass-bright);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 190, 77, 0.32);
+}
+
+.level-card.is-current {
+  border-color: #ffe28a;
+  box-shadow:
+    inset 0 0 16px rgba(255, 200, 92, 0.16),
+    0 0 16px rgba(255, 196, 84, 0.28);
+}
+
+.level-card.is-completed {
+  border-color: rgba(102, 224, 152, 0.72);
+  background: linear-gradient(180deg, rgba(32, 50, 34, 0.88), rgba(16, 26, 17, 0.95));
+}
+
+.level-card.is-completed.is-current {
+  border-color: #ffe28a;
+  box-shadow:
+    inset 0 0 16px rgba(102, 224, 152, 0.2),
+    0 0 18px rgba(255, 204, 96, 0.34);
+}
+
+.level-card.is-completed .level-state-pill {
+  border-color: rgba(110, 232, 160, 0.75);
+  background: rgba(20, 62, 34, 0.85);
+  color: #9bf5be;
+}
+
+.level-card.is-locked {
+  opacity: 0.62;
+  border-color: rgba(196, 104, 53, 0.28);
+  background: linear-gradient(180deg, rgba(28, 17, 11, 0.82), rgba(15, 9, 5, 0.92));
+  cursor: not-allowed;
+}
+
+.level-card.is-locked .level-num {
+  color: #a18259;
+}
+
+.level-card.is-locked .level-state-pill {
+  border-color: rgba(196, 104, 53, 0.38);
+  color: #c79a74;
+}
+
+.level-card.is-shaking {
+  animation: gentleShake 320ms ease-in-out;
+}
+
+.level-num {
+  font-family: "Georgia", serif;
+  font-size: clamp(0.95rem, 1.45cqw, 1.25rem);
+  font-weight: 700;
+  color: var(--brass-bright);
+  line-height: 1;
+}
+
+.level-name {
+  font-size: clamp(0.72rem, 0.98cqw, 0.88rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.level-desc {
+  font-size: clamp(0.56rem, 0.76cqw, 0.69rem);
+  color: var(--text-muted);
+  line-height: 1.3;
+  flex: 1 1 auto;
+}
+
+.level-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(217, 164, 65, 0.16);
+}
+
+.level-status {
+  font-size: clamp(0.56rem, 0.76cqw, 0.69rem);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.level-card.is-unlocked .level-status {
+  color: #ffd97d;
+}
+
+.level-card.is-completed .level-status {
+  color: #9bf5be;
+}
+
+.level-current-tag {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 200, 84, 0.22);
+  border: 1px solid rgba(255, 218, 128, 0.72);
+  color: #ffe89e;
+  font-size: clamp(0.48rem, 0.64cqw, 0.6rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.modal-feedback {
+  min-height: 1.2em;
+  margin-top: 10px;
+  font-size: clamp(0.68rem, 0.92cqw, 0.82rem);
+  color: var(--amber-glow);
+}
+
+.reset-confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(66, 18, 12, 0.88);
+  border: 1px solid rgba(240, 108, 82, 0.75);
+}
+
+.reset-confirm-text {
+  font-size: clamp(0.66rem, 0.88cqw, 0.8rem);
+  color: #ffd7cf;
+  font-weight: 600;
+}
+
+.reset-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* How to Play */
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 680px) {
+  .howto-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.howto-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.howto-item {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(12, 7, 4, 0.56);
+  border: 1px solid rgba(217, 164, 65, 0.24);
+}
+
+.howto-item h3 {
+  font-size: clamp(0.72rem, 0.98cqw, 0.9rem);
+  color: var(--brass-bright);
+  margin-bottom: 3px;
+}
+
+.howto-item p {
+  font-size: clamp(0.62rem, 0.86cqw, 0.78rem);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.howto-shortcuts-note {
+  font-size: clamp(0.6rem, 0.82cqw, 0.75rem);
+  color: var(--text-muted);
+}
+
+/* Settings */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(12, 7, 4, 0.56);
+  border: 1px solid rgba(217, 164, 65, 0.22);
+  cursor: pointer;
+}
+
+.setting-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-row strong {
+  font-size: clamp(0.74rem, 1.02cqw, 0.92rem);
+  color: var(--text-primary);
+}
+
+.setting-row small {
+  font-size: clamp(0.62rem, 0.84cqw, 0.76rem);
+  color: var(--text-muted);
+}
+
+.setting-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brass);
+  cursor: pointer;
+}
+
+.setting-row input[type="range"] {
+  width: clamp(96px, 14cqw, 150px);
+  accent-color: var(--brass);
+  cursor: pointer;
+}
+
+.setting-row select {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 164, 65, 0.4);
+  background: #1b1009;
+  color: var(--text-primary);
+  font-size: clamp(0.68rem, 0.9cqw, 0.82rem);
+}
+
+.modal-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.modal-footer-split {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hud-btn-danger {
+  border-color: rgba(244, 108, 86, 0.85);
+  background: linear-gradient(180deg, rgba(138, 34, 24, 0.95), rgba(82, 18, 12, 0.98));
+  color: #ffece8;
+}
+
+.hud-btn-danger:hover {
+  border-color: #ff9c8a;
+  box-shadow: 0 0 14px rgba(240, 88, 66, 0.45);
+}
+
+.hud-btn-danger-outline {
+  border-color: rgba(226, 98, 76, 0.58);
+  color: #ffb8ac;
+}
+
+.hud-btn-danger-outline:hover {
+  border-color: rgba(244, 120, 96, 0.92);
+  background: rgba(96, 24, 16, 0.78);
+}
+
+.setting-row-action {
+  cursor: default;
+}
+
+.settings-reset-wrap,
+.settings-reset-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Keyframes */
+@keyframes strobePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.78);
+  }
+}
+
+@keyframes frameBreath {
+  0%,
+  100% {
+    box-shadow:
+      0 24px 68px rgba(0, 0, 0, 0.85),
+      inset 0 0 22px rgba(255, 190, 77, 0.08),
+      0 0 30px rgba(217, 164, 65, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 24px 68px rgba(0, 0, 0, 0.85),
+      inset 0 0 30px rgba(196, 104, 53, 0.14),
+      0 0 42px rgba(196, 104, 53, 0.24);
+  }
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes panelRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes buttonReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes primaryPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.55),
+      0 0 14px rgba(255, 190, 77, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.55),
+      0 0 26px rgba(255, 200, 92, 0.48);
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-4px); }
+}
+
+@keyframes lowBatteryPulse {
+  0%, 100% {
+    box-shadow: 0 0 4px rgba(235, 82, 62, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(255, 102, 74, 0.78);
+  }
+}
