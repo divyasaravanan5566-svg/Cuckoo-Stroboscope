@@ -2197,7 +2197,7 @@
       const markGesture = () => {
         this._userInteracted = true;
         if (this.ctx && this.ctx.state === "suspended") {
-          this.ctx.resume().catch(() => {});
+          this.ctx.resume().catch(() => { });
         }
       };
       window.addEventListener("pointerdown", markGesture, { passive: true });
@@ -2226,7 +2226,7 @@
         }
       }
       if (this.ctx && this.ctx.state === "suspended") {
-        this.ctx.resume().catch(() => {});
+        this.ctx.resume().catch(() => { });
       }
       return this.ctx;
     }

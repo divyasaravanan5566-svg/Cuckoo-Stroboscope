@@ -1,21 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cuckoo Stroboscope</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d9a441' stroke='%234a2b0d' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231b1009'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d9a441' stroke='%234a2b0d' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231b1009'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <main class="viewport" aria-label="Cuckoo Stroboscope Game Viewport">
     <section id="game-container" class="game-container is-menu" aria-label="16:9 Game Area">
-      <canvas
-        id="game-canvas"
-        width="1280"
-        height="720"
-        aria-label="Cuckoo Stroboscope Gameplay Canvas"
-      >
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Cuckoo Stroboscope Gameplay Canvas">
         Your browser does not support the HTML5 Canvas element.
       </canvas>
 
@@ -50,7 +48,8 @@
             <span>Restart</span>
             <kbd>R</kbd>
           </button>
-          <button id="btn-reset-game" type="button" class="hud-btn hud-btn-danger-outline" title="Reset Entire Game Progress to Level 1">
+          <button id="btn-reset-game" type="button" class="hud-btn hud-btn-danger-outline"
+            title="Reset Entire Game Progress to Level 1">
             <span aria-hidden="true">&#8634;</span>
             <span>Reset Game</span>
           </button>
@@ -100,16 +99,19 @@
         <!-- Level Objective -->
         <div class="objective-plaque" aria-live="polite">
           <span class="hud-label">OBJECTIVE</span>
-          <span id="hud-objective" class="objective-text">Attune 5 stroboscope pulses &amp; cross the boarding gaps</span>
+          <span id="hud-objective" class="objective-text">Attune 5 stroboscope pulses &amp; cross the boarding
+            gaps</span>
         </div>
 
         <!-- Stroboscope Charge & Aim Controls -->
         <div class="strobe-charge-cluster">
-          <button id="btn-strobe-toggle" type="button" class="hud-btn strobe-aim-btn" aria-pressed="false" title="Activate & Aim Stroboscope (E)">
+          <button id="btn-strobe-toggle" type="button" class="hud-btn strobe-aim-btn" aria-pressed="false"
+            title="Activate & Aim Stroboscope (E)">
             <span id="strobe-aim-label">Aim</span>
             <kbd>E</kbd>
           </button>
-          <button id="btn-strobe" type="button" class="strobe-trigger-btn" title="Trigger Timed Strobe Flash (F or Click)">
+          <button id="btn-strobe" type="button" class="strobe-trigger-btn"
+            title="Trigger Timed Strobe Flash (F or Click)">
             <span class="hud-label">STROBE</span>
             <div class="charge-track">
               <div id="strobe-charge-fill" class="charge-fill" style="width: 100%;"></div>
@@ -121,12 +123,14 @@
       </footer>
 
       <!-- In-Game Pause Overlay -->
-      <section id="pause-overlay" class="pause-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <section id="pause-overlay" class="pause-overlay is-hidden" role="dialog" aria-modal="true"
+        aria-labelledby="pause-title">
         <div class="pause-card">
           <span class="crest-label">MECHANISM SUSPENDED</span>
           <h2 id="pause-title" class="pause-title">CLOCKWORK PAUSED</h2>
           <p id="pause-summary" class="pause-summary">Level 1 &bull; Progress preserved</p>
-          <p id="pause-tip" class="pause-tip">Your batteries, timer, and frozen gears stay safely suspended until you resume.</p>
+          <p id="pause-tip" class="pause-tip">Your batteries, timer, and frozen gears stay safely suspended until you
+            resume.</p>
           <div class="pause-actions">
             <button id="btn-resume-overlay" type="button" class="menu-btn menu-btn-primary">
               <span class="btn-gear" aria-hidden="true">&#9654;</span>
@@ -153,11 +157,13 @@
       </section>
 
       <!-- Level Completion Screen -->
-      <section id="level-complete-overlay" class="pause-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <section id="level-complete-overlay" class="pause-overlay is-hidden" role="dialog" aria-modal="true"
+        aria-labelledby="complete-title">
         <div class="pause-card complete-card">
           <span id="complete-crest" class="crest-label">CHAMBER ATTUNED</span>
           <h2 id="complete-title" class="pause-title">LEVEL 1 COMPLETE</h2>
-          <p id="complete-unlock-notice" class="complete-unlock-notice">&#10003; Progress Saved &bull; Next Stage Unlocked!</p>
+          <p id="complete-unlock-notice" class="complete-unlock-notice">&#10003; Progress Saved &bull; Next Stage
+            Unlocked!</p>
           <p id="complete-subtitle" class="pause-summary">Attic Threshold cleared! Next chamber unlocked.</p>
           <div class="complete-stats">
             <div class="stat-box">
@@ -194,12 +200,14 @@
       </section>
 
       <!-- Reset Game Confirmation Overlay -->
-      <section id="reset-game-overlay" class="pause-overlay reset-game-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="reset-game-title">
+      <section id="reset-game-overlay" class="pause-overlay reset-game-overlay is-hidden" role="dialog"
+        aria-modal="true" aria-labelledby="reset-game-title">
         <div class="pause-card reset-game-card">
           <span class="crest-label failure-crest">CONFIRM FULL RESET</span>
           <h2 id="reset-game-title" class="pause-title failure-title">RESET ENTIRE GAME?</h2>
           <p class="pause-summary">Reset all game progress back to the beginning of Level 1?</p>
-          <p class="failure-retry-tip">This will clear unlocked levels, attuned nodes, coins/score, best times, and return the clockmaker to the beginning of Level 1.</p>
+          <p class="failure-retry-tip">This will clear unlocked levels, attuned nodes, coins/score, best times, and
+            return the clockmaker to the beginning of Level 1.</p>
           <div class="pause-actions">
             <button id="btn-reset-game-yes" type="button" class="menu-btn menu-btn-danger">
               <span class="btn-gear" aria-hidden="true">&#9888;</span>
@@ -216,12 +224,14 @@
       </section>
 
       <!-- Failure / Retry State Overlay -->
-      <section id="failure-overlay" class="pause-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="failure-title">
+      <section id="failure-overlay" class="pause-overlay is-hidden" role="dialog" aria-modal="true"
+        aria-labelledby="failure-title">
         <div class="pause-card failure-card">
           <span id="failure-crest" class="crest-label failure-crest">HAZARD ENCOUNTERED</span>
           <h2 id="failure-title" class="pause-title failure-title">CLOCKWORK HALTED</h2>
           <p id="failure-reason" class="pause-summary">You encountered an unsafe obstacle.</p>
-          <p id="failure-retry-tip" class="failure-retry-tip">Press R or Space to retry safely from your last Safe Deck checkpoint.</p>
+          <p id="failure-retry-tip" class="failure-retry-tip">Press R or Space to retry safely from your last Safe Deck
+            checkpoint.</p>
           <div class="complete-stats failure-stats">
             <div class="stat-box">
               <span class="hud-label">TIME</span>
@@ -313,10 +323,12 @@
       <!-- Modal Backdrop & Sub-Screens -->
       <div id="menu-modal-backdrop" class="modal-backdrop is-hidden" role="dialog" aria-modal="true">
         <!-- Level Selection Modal -->
-        <section id="modal-levels" class="steampunk-modal steampunk-modal-wide is-hidden" aria-labelledby="modal-levels-title">
+        <section id="modal-levels" class="steampunk-modal steampunk-modal-wide is-hidden"
+          aria-labelledby="modal-levels-title">
           <header class="modal-header">
             <h2 id="modal-levels-title">Level Selection</h2>
-            <button type="button" class="modal-close" data-close-modal aria-label="Close Level Selection">&times;</button>
+            <button type="button" class="modal-close" data-close-modal
+              aria-label="Close Level Selection">&times;</button>
           </header>
           <div id="progress-summary-bar" class="progress-summary-bar" aria-live="polite">
             <span id="progress-unlocked-stat" class="progress-stat">Unlocked: <strong>1 / 5</strong></span>
@@ -388,7 +400,8 @@
           </div>
           <p id="level-feedback" class="modal-feedback" aria-live="polite"></p>
           <div id="reset-confirm-bar" class="reset-confirm-bar is-hidden" role="alert">
-            <span class="reset-confirm-text">Reset all saved unlocked stages, completions, and best times back to Level 1?</span>
+            <span class="reset-confirm-text">Reset all saved unlocked stages, completions, and best times back to Level
+              1?</span>
             <div class="reset-confirm-actions">
               <button id="btn-confirm-reset" type="button" class="hud-btn hud-btn-danger">Confirm Reset</button>
               <button id="btn-cancel-reset" type="button" class="hud-btn">Cancel</button>
@@ -401,48 +414,60 @@
         </section>
 
         <!-- How to Play Modal -->
-        <section id="modal-howto" class="steampunk-modal steampunk-modal-wide is-hidden" aria-labelledby="modal-howto-title">
+        <section id="modal-howto" class="steampunk-modal steampunk-modal-wide is-hidden"
+          aria-labelledby="modal-howto-title">
           <header class="modal-header">
             <h2 id="modal-howto-title">How to Play &mdash; Clockmaker's Guide</h2>
             <button type="button" class="modal-close" data-close-modal aria-label="Close How to Play">&times;</button>
           </header>
-          <p class="modal-subtitle">Simple rules for mastering the attic. Play at your own pace &mdash; hints stay non-blocking during gameplay.</p>
+          <p class="modal-subtitle">Simple rules for mastering the attic. Play at your own pace &mdash; hints stay
+            non-blocking during gameplay.</p>
           <div class="howto-grid">
             <article class="howto-item">
               <h3>1. Move &amp; Dash</h3>
-              <p>Walk left and right with <kbd>A</kbd>/<kbd>D</kbd> or <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>. Press <kbd>Shift</kbd> for a quick horizontal dash across wide chasms (uses Cell I energy).</p>
+              <p>Walk left and right with <kbd>A</kbd>/<kbd>D</kbd> or <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>. Press
+                <kbd>Shift</kbd> for a quick horizontal dash across wide chasms (uses Cell I energy).</p>
             </article>
             <article class="howto-item">
               <h3>2. Jump</h3>
-              <p>Press <kbd>Space</kbd> to jump onto higher wooden rafters and moving lifts. Hold <kbd>Space</kbd> slightly longer for taller jumps.</p>
+              <p>Press <kbd>Space</kbd> to jump onto higher wooden rafters and moving lifts. Hold <kbd>Space</kbd>
+                slightly longer for taller jumps.</p>
             </article>
             <article class="howto-item">
               <h3>3. Operate the Stroboscope</h3>
-              <p>Press <kbd>E</kbd> (or click <strong>Aim</strong>) to turn on the targeting beam. Switch gear targets with <kbd>Q</kbd>/<kbd>&uarr;</kbd>/<kbd>&darr;</kbd> or hover with your mouse.</p>
+              <p>Press <kbd>E</kbd> (or click <strong>Aim</strong>) to turn on the targeting beam. Switch gear targets
+                with <kbd>Q</kbd>/<kbd>&uarr;</kbd>/<kbd>&darr;</kbd> or hover with your mouse.</p>
             </article>
             <article class="howto-item">
               <h3>4. Freeze Spinning Gears</h3>
-              <p>Press <kbd>F</kbd> or click a gear to freeze it temporarily and stop moving bridges. Flashing when the swinging pendulum lights up <strong>CHIME SYNC</strong> gives an extra-long freeze!</p>
+              <p>Press <kbd>F</kbd> or click a gear to freeze it temporarily and stop moving bridges. Flashing when the
+                swinging pendulum lights up <strong>CHIME SYNC</strong> gives an extra-long freeze!</p>
             </article>
             <article class="howto-item">
               <h3>5. Manage Both Batteries</h3>
-              <p><strong>Cell I (I&middot;DASH)</strong> powers dashes; <strong>Cell II (II&middot;STROBE)</strong> powers aiming &amp; flashes. Stand on glowing emerald <strong>Charge Pads</strong> whenever either gauge turns low.</p>
+              <p><strong>Cell I (I&middot;DASH)</strong> powers dashes; <strong>Cell II (II&middot;STROBE)</strong>
+                powers aiming &amp; flashes. Stand on glowing emerald <strong>Charge Pads</strong> whenever either gauge
+                turns low.</p>
             </article>
             <article class="howto-item">
               <h3>6. Cross Safe Boarding Gaps</h3>
-              <p>Green-trimmed wooden decks are Safe Boarding zones and checkpoints. Freeze a gear bridge or wait until a moving platform aligns before stepping across any gap.</p>
+              <p>Green-trimmed wooden decks are Safe Boarding zones and checkpoints. Freeze a gear bridge or wait until
+                a moving platform aligns before stepping across any gap.</p>
             </article>
             <article class="howto-item">
               <h3>7. Avoid Cuckoo Weights</h3>
-              <p>From Level 2 onward, brass counterweights swing, drop, or patrol along predictable paths. Watch their steady rhythm and cross when the lane opens.</p>
+              <p>From Level 2 onward, brass counterweights swing, drop, or patrol along predictable paths. Watch their
+                steady rhythm and cross when the lane opens.</p>
             </article>
             <article class="howto-item">
               <h3>8. Complete Each Level</h3>
-              <p>Freeze all required gear nodes shown in the top <strong>PROGRESS</strong> bar to unlock the brass <strong>EXIT</strong> door, then walk through it to save progress and open the next stage.</p>
+              <p>Freeze all required gear nodes shown in the top <strong>PROGRESS</strong> bar to unlock the brass
+                <strong>EXIT</strong> door, then walk through it to save progress and open the next stage.</p>
             </article>
           </div>
           <footer class="modal-footer modal-footer-split">
-            <span class="howto-shortcuts-note"><kbd>P</kbd> Pause &bull; <kbd>R</kbd> Retry/Restart &bull; <kbd>M</kbd> Mute &bull; <kbd>Esc</kbd> Home</span>
+            <span class="howto-shortcuts-note"><kbd>P</kbd> Pause &bull; <kbd>R</kbd> Retry/Restart &bull; <kbd>M</kbd>
+              Mute &bull; <kbd>Esc</kbd> Home</span>
             <button type="button" class="hud-btn" data-close-modal>Back to Menu</button>
           </footer>
         </section>
@@ -519,7 +544,8 @@
                 <small id="settings-progress-desc">Clear unlocked stages, completion badges, and best times</small>
               </span>
               <div class="settings-reset-wrap">
-                <button id="btn-settings-reset" type="button" class="hud-btn hud-btn-danger-outline">Reset Progress</button>
+                <button id="btn-settings-reset" type="button" class="hud-btn hud-btn-danger-outline">Reset
+                  Progress</button>
                 <div id="settings-reset-confirm" class="settings-reset-confirm is-hidden">
                   <button id="btn-settings-confirm-reset" type="button" class="hud-btn hud-btn-danger">Confirm</button>
                   <button id="btn-settings-cancel-reset" type="button" class="hud-btn">Cancel</button>
@@ -537,4 +563,5 @@
 
   <script src="script.js" defer></script>
 </body>
+
 </html>
